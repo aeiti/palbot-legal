@@ -7,11 +7,12 @@ permalink: /privacy-policy/
 
 **Palmon Bot** — a Discord bot for *Palmon: Survival* communities.
 
-Last updated: 6 November 2026
+Last updated: 7 December 2026
 
 This policy explains what Palmon Bot stores, why, where it lives, and how to
-have it removed. The short version: it stores Discord ID numbers and the
-settings your server chose, and nothing else about you.
+have it removed. The short version: it stores Discord ID numbers, the
+settings your server chose, and the reminders, auto-replies and role panels
+your moderators set up, and nothing else about you.
 
 ## Who is responsible
 
@@ -26,24 +27,34 @@ the operator runs it on. It consists of:
 
 | What | Why it is kept |
 | --- | --- |
-| **Discord user IDs** (numeric snowflakes) of whoever added, re-dated or revoked a gift code, and of whoever changed a setting | So the bot can show who did it — `/codes` credits the person who added a code, `/settings` shows who changed a setting |
+| **Discord user IDs** (numeric snowflakes) of whoever added, re-dated or revoked a gift code, changed a setting, or created a role panel, reminder or auto-reply, whether with a command or on the web settings page | So the bot can show who did it — `/codes` credits the person who added a code, `/settings` shows who changed a setting |
 | **Server (guild) IDs** | To keep each server's settings and announcements separate from every other server's |
 | **Channel and role IDs** you configure | So the bot knows where to post announcements, and which role, if any, to mention in them |
 | **Setting values** your moderators choose | So your choices survive a restart |
 | **Gift codes**, their reward text, expiry dates and timestamps | To list codes that are still live, and to avoid announcing the same code twice |
+| **Role panels** — the channel and message, the title and description, and each button's role, label and emoji | So the buttons keep working, and the panel can be edited or posted again |
+| **Reminders** — the channel, the role to ping, the message text, when it next posts and how often it repeats | So the reminder posts on time |
+| **Auto-replies** — the trigger words, how they match, and the response text | So the bot can answer matching messages sent to it |
 | **Announcement bookkeeping** — which server has been told about which event or code, and when | So a restart does not repost an announcement your channel has already seen |
 
 That is the complete list.
 
 ## What the bot does *not* store
 
-- **Message content.** Nothing anyone types is written to the database.
+- **Messages people send.** Nothing anyone writes in a channel or a DM is
+  written to the database. The only text stored is what moderators deliberately
+  enter as the bot's configuration: reminder messages, auto-reply triggers and
+  responses, and role panel titles, descriptions and button labels.
 - **Usernames, nicknames, display names, avatars or profile information.** The
   bot stores numeric IDs only, and asks Discord to render them as a mention at
   the moment it posts. If a stored ID were shown to you as a name, that name
-  came from Discord just then, not from the bot's records.
+  came from Discord just then, not from the bot's records. The one place a name
+  is kept is the web settings page's sign-in cookie, which lives in your own
+  browser, not on the bot's side — see below.
 - **Email addresses, IP addresses, or any contact details.**
-- **Direct messages.** The bot does not read or store DMs.
+- **Direct messages.** DMs to the bot are read and passed on to moderators, as
+  described under *Messages sent to the bot*, but never written to the
+  database.
 - **Command history or analytics.** The bot does not record who ran which
   command, or count usage. There is no tracking of any kind.
 - **Payment information.** The bot takes no payments, and donations do not pass
@@ -51,35 +62,86 @@ That is the complete list.
 
 ## About the Message Content intent
 
-The bot uses Discord's **Message Content** privileged intent. It is used for
-exactly one thing: reading recent messages in the *one* channel a server
-configures as its gift-code source, so that official code announcements can be
-picked up automatically.
+The bot uses Discord's **Message Content** privileged intent for two things:
 
-When it reads such a message it extracts the gift code, its expiry date and its
-reward text, and discards everything else. **The message body, its author and
-its ID are never written to the database.** Messages in every other channel are
-ignored entirely, and if no source channel is configured nothing is read at all.
+- **Gift codes.** It reads recent messages in the *one* channel a server
+  configures as its gift-code source, so that official code announcements can
+  be picked up automatically. From each one it extracts the gift code, its
+  expiry date and its reward text, and discards everything else. If no source
+  channel is configured, nothing is read.
+- **Replies to the bot.** Discord shows the bot the text of a DM, or of a
+  message that mentions it, without this intent. A reply to one of the bot's
+  own messages with the ping turned off needs it. Those replies are handled as
+  described under *Messages sent to the bot*.
+
+**The message body, its author and its ID are never written to the
+database.** Messages in every other channel, that neither mention the bot nor
+reply to it, are ignored entirely.
+
+## Messages sent to the bot
+
+When you send the bot a DM, mention it, or reply to one of its messages, it
+passes that message on to the server's moderators. It posts a copy in the
+server's private `#palbot-inbox` channel, where a moderator can read it and
+answer you. The copy shows the message's text, links to any attachments, your
+username, user ID and avatar, where you sent it, and a link to the original.
+A DM belongs to no server, so it goes to the inbox of the operator's own
+server.
+
+If the server has set up an auto-reply that matches your message, the bot
+answers it too.
+
+The copy is an ordinary Discord message, visible to whoever can see that
+channel, and it stays there until a moderator deletes it. Nothing about the
+message is written to the bot's database.
+
+## The web settings page
+
+Server admins can also change the bot's settings on a web page instead of with
+slash commands. Using it is optional; the bot works the same without it.
+
+- **Signing in goes through Discord.** The page asks Discord only for your
+  basic account identity (the `identify` scope): your user ID and your display
+  name. It never asks for your email address, your server list or your
+  messages, and it cannot act as you. The token Discord returns is used once to
+  read your ID and name, and then discarded.
+- **Your sign-in is a cookie in your own browser.** It holds your Discord user
+  ID and display name, signed so it cannot be altered, and expires after 7 days
+  or when you sign out. Nothing about the visit is written to the bot's
+  database.
+- **What you change is stored exactly as if you had used the command.** A
+  changed setting records your user ID as the person who changed it, as the
+  table above describes. Nothing else is recorded about you.
+- **Only admins see a server.** Every request checks, with Discord, that you
+  hold the Manage Server permission in that server.
+- **Cloudflare carries the page's traffic.** The page is reached through
+  Cloudflare, which sees the details of each visit, including your IP address,
+  as it passes them on, and handles them under
+  [Cloudflare's Privacy Policy](https://www.cloudflare.com/privacypolicy/). The
+  bot itself does not record visitors' IP addresses.
 
 ## Where the data lives, and who can see it
 
 The database file sits on a private volume on the operator's own machine. It is
 not hosted with a third-party database provider, not backed up to a cloud
 service, and not reachable from the internet — the bot opens no inbound ports.
+The web settings page, where it is turned on, reaches the bot through an
+outbound connection to Cloudflare, and the database stays behind the bot.
 
 Only the operator can access it.
 
 Data is **never** sold, rented, traded, or shared with any third party. There
 are no analytics providers, no advertising networks, and no external APIs
-receiving your data. The only service the bot communicates with is Discord
-itself, which is unavoidable — see
-[Discord's Privacy Policy](https://discord.com/privacy) for how Discord handles
-your data.
+receiving your data. The bot communicates with Discord itself, which is
+unavoidable — see [Discord's Privacy Policy](https://discord.com/privacy) for
+how Discord handles your data — and, for the web settings page only, with
+Cloudflare, as described above.
 
 ## Logs
 
 The bot writes short operational log lines — which command was run, which
-server it joined, which gift code was ingested, and errors — to its own console
+server it joined, which gift code was ingested, failed web sign-ins, and
+errors — to its own console
 output, where the host retains them for a limited period before they roll over.
 These logs are for debugging only, are visible only to the operator, and are not
 analysed, aggregated or shared.
@@ -113,6 +175,11 @@ operator cannot delete them, though they will pass a request on.
   your server, so that your configuration survives restarts.
 - **Gift codes** are kept indefinitely, since the list is a historical record
   of codes and their expiry.
+- **Role panels, auto-replies and repeating reminders** are kept until a
+  moderator removes them. A one-off reminder is deleted once it has posted.
+- **Inbox copies** are Discord messages in your server, not database rows.
+  They stay until the server's moderators delete them, so ask them if you want
+  one removed.
 
 **Removing the bot from your server does not automatically delete rows that
 were already stored.** If you want your server's settings and announcement
