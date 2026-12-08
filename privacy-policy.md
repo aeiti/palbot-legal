@@ -7,7 +7,7 @@ permalink: /privacy-policy/
 
 **Palmon Bot** — a Discord bot for *Palmon: Survival* communities.
 
-Last updated: 6 November 2026
+Last updated: 7 December 2026
 
 This policy explains what Palmon Bot stores, why, where it lives, and how to
 have it removed. The short version: it stores Discord ID numbers and the
@@ -26,7 +26,7 @@ the operator runs it on. It consists of:
 
 | What | Why it is kept |
 | --- | --- |
-| **Discord user IDs** (numeric snowflakes) of whoever added, re-dated or revoked a gift code, and of whoever changed a setting | So the bot can show who did it — `/codes` credits the person who added a code, `/settings` shows who changed a setting |
+| **Discord user IDs** (numeric snowflakes) of whoever added, re-dated or revoked a gift code, and of whoever changed a setting, whether with a command or on the web settings page | So the bot can show who did it — `/codes` credits the person who added a code, `/settings` shows who changed a setting |
 | **Server (guild) IDs** | To keep each server's settings and announcements separate from every other server's |
 | **Channel and role IDs** you configure | So the bot knows where to post announcements, and which role, if any, to mention in them |
 | **Setting values** your moderators choose | So your choices survive a restart |
@@ -41,7 +41,9 @@ That is the complete list.
 - **Usernames, nicknames, display names, avatars or profile information.** The
   bot stores numeric IDs only, and asks Discord to render them as a mention at
   the moment it posts. If a stored ID were shown to you as a name, that name
-  came from Discord just then, not from the bot's records.
+  came from Discord just then, not from the bot's records. The one place a name
+  is kept is the web settings page's sign-in cookie, which lives in your own
+  browser, not on the bot's side — see below.
 - **Email addresses, IP addresses, or any contact details.**
 - **Direct messages.** The bot does not read or store DMs.
 - **Command history or analytics.** The bot does not record who ran which
@@ -61,25 +63,53 @@ reward text, and discards everything else. **The message body, its author and
 its ID are never written to the database.** Messages in every other channel are
 ignored entirely, and if no source channel is configured nothing is read at all.
 
+## The web settings page
+
+Server admins can also change the bot's settings on a web page instead of with
+slash commands. Using it is optional; the bot works the same without it.
+
+- **Signing in goes through Discord.** The page asks Discord only for your
+  basic account identity (the `identify` scope): your user ID and your display
+  name. It never asks for your email address, your server list or your
+  messages, and it cannot act as you. The token Discord returns is used once to
+  read your ID and name, and then discarded.
+- **Your sign-in is a cookie in your own browser.** It holds your Discord user
+  ID and display name, signed so it cannot be altered, and expires after 7 days
+  or when you sign out. Nothing about the visit is written to the bot's
+  database.
+- **What you change is stored exactly as if you had used the command.** A
+  changed setting records your user ID as the person who changed it, as the
+  table above describes. Nothing else is recorded about you.
+- **Only admins see a server.** Every request checks, with Discord, that you
+  hold the Manage Server permission in that server.
+- **Cloudflare carries the page's traffic.** The page is reached through
+  Cloudflare, which sees the details of each visit, including your IP address,
+  as it passes them on, and handles them under
+  [Cloudflare's Privacy Policy](https://www.cloudflare.com/privacypolicy/). The
+  bot itself does not record visitors' IP addresses.
+
 ## Where the data lives, and who can see it
 
 The database file sits on a private volume on the operator's own machine. It is
 not hosted with a third-party database provider, not backed up to a cloud
 service, and not reachable from the internet — the bot opens no inbound ports.
+The web settings page, where it is turned on, reaches the bot through an
+outbound connection to Cloudflare, and the database stays behind the bot.
 
 Only the operator can access it.
 
 Data is **never** sold, rented, traded, or shared with any third party. There
 are no analytics providers, no advertising networks, and no external APIs
-receiving your data. The only service the bot communicates with is Discord
-itself, which is unavoidable — see
-[Discord's Privacy Policy](https://discord.com/privacy) for how Discord handles
-your data.
+receiving your data. The bot communicates with Discord itself, which is
+unavoidable — see [Discord's Privacy Policy](https://discord.com/privacy) for
+how Discord handles your data — and, for the web settings page only, with
+Cloudflare, as described above.
 
 ## Logs
 
 The bot writes short operational log lines — which command was run, which
-server it joined, which gift code was ingested, and errors — to its own console
+server it joined, which gift code was ingested, failed web sign-ins, and
+errors — to its own console
 output, where the host retains them for a limited period before they roll over.
 These logs are for debugging only, are visible only to the operator, and are not
 analysed, aggregated or shared.
